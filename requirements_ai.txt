@@ -1,0 +1,7 @@
+transformers>=4.30.0
+torch>=2.0.0
+sentence-transformers>=2.2.2
+farm-haystack>=1.15.0
+python-weather>=1.0.0
+geopy>=2.3.0
+openmeteo-requests>=1.0.0

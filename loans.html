@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri Loans - Janaki Farms</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #84cc16;
+            --primary-light: #a3e635;
+            --primary-dark: #65a30d;
+            --dark: #0c1a0c;
+            --dark-card: #111f11;
+            --dark-border: rgba(132, 204, 22, 0.15);
+            --white: #ffffff;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(12, 26, 12, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+        .nav-links a.active { color: var(--primary); }
+
+        /* Hero Banner */
+        .page-hero {
+            position: relative;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .page-hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .page-hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 30%;
+        }
+
+        .page-hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(12, 26, 12, 0.9) 0%,
+                rgba(12, 26, 12, 0.5) 50%,
+                rgba(12, 26, 12, 0.9) 100%
+            );
+        }
+
+        .page-hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        .page-hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-hero p {
+            color: var(--gray-300);
+            font-size: 1.1rem;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* Main Content */
+        main {
+            padding: 3rem 6%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Banks Grid */
+        .banks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .bank-card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .bank-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .bank-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .bank-logo {
+            width: 54px;
+            height: 54px;
+            background: rgba(132, 204, 22, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .bank-name { font-size: 1.15rem; font-weight: 600; }
+        .bank-type { font-size: 0.85rem; color: var(--gray-400); font-weight: 400; }
+
+        .loan-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+        }
+
+        .loan-stat {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 10px;
+            border: 1px solid var(--dark-border);
+        }
+
+        .loan-stat .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .loan-stat .label {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .loan-features {
+            list-style: none;
+            margin: 1.25rem 0;
+        }
+
+        .loan-features li {
+            font-size: 0.9rem;
+            color: var(--gray-300);
+            padding: 0.4rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 400;
+        }
+
+        .loan-features li::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        /* Info Section */
+        .info-section {
+            margin-top: 4rem;
+            padding: 2.5rem;
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .info-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-section > p {
+            color: var(--gray-400);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            font-weight: 400;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-item .icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-item h4 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-item p {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover { color: var(--white); }
+
+        .modal-body { padding: 2rem; }
+
+        .form-group { margin-bottom: 1.25rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--dark-border);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group select option { background: var(--dark); }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .success-message .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-message h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .success-message p {
+            color: var(--gray-400);
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .form-row { grid-template-columns: 1fr; }
+            .page-hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🌾</div>
+            <span class="logo-text">JANAKI</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="advisor.html">Smart Advisor</a></li>
+            <li><a href="loans.html" class="active">Agri Loans</a></li>
+            <li><a href="savings.html">Savings</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="cropmap.html">Crop Map</a></li>
+            <li><a href="chat.html">AI Chat</a></li>
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <div class="page-hero-bg">
+            <img src="gettyimages-600694968-612x612.jpg" alt="Indian farmer woman on phone">
+        </div>
+        <div class="page-hero-content">
+            <h1>🏦 Agricultural Loans</h1>
+            <p>Access credit at the lowest interest rates from India's leading banks with government-backed schemes.</p>
+        </div>
+    </section>
+
+    <main>
+        <div class="banks-grid">
+            <div class="bank-card">
+                <div class="bank-header">
+                    <div class="bank-logo">🏛️</div>
+                    <div>
+                        <p class="bank-name">State Bank of India</p>
+                        <p class="bank-type">Public Sector Bank</p>
+                    </div>
+                </div>
+                <div class="loan-stats">
+                    <div class="loan-stat">
+                        <p class="value">7.0%</p>
+                        <p class="label">Interest Rate</p>
+                    </div>
+                    <div class="loan-stat">
+                        <p class="value">₹3L</p>
+                        <p class="label">Max Amount</p>
+                    </div>
+                </div>
+                <ul class="loan-features">
+                    <li>Kisan Credit Card (KCC)</li>
+                    <li>No collateral up to ₹1.6 Lakhs</li>
+                    <li>Interest subvention of 2%</li>
+                    <li>Crop insurance included</li>
+                </ul>
+                <button class="btn btn-primary" onclick="openLoanModal('State Bank of India', '7.0%', '₹3 Lakhs')">Apply Now</button>
+            </div>
+
+            <div class="bank-card">
+                <div class="bank-header">
+                    <div class="bank-logo">🏦</div>
+                    <div>
+                        <p class="bank-name">Punjab National Bank</p>
+                        <p class="bank-type">Public Sector Bank</p>
+                    </div>
+                </div>
+                <div class="loan-stats">
+                    <div class="loan-stat">
+                        <p class="value">7.25%</p>
+                        <p class="label">Interest Rate</p>
+                    </div>
+                    <div class="loan-stat">
+                        <p class="value">₹5L</p>
+                        <p class="label">Max Amount</p>
+                    </div>
+                </div>
+                <ul class="loan-features">
+                    <li>PNB Kisan Tatkal Scheme</li>
+                    <li>Same day disbursement</li>
+                    <li>Flexible repayment options</li>
+                    <li>Door-step service</li>
+                </ul>
+                <button class="btn btn-primary" onclick="openLoanModal('Punjab National Bank', '7.25%', '₹5 Lakhs')">Apply Now</button>
+            </div>
+
+            <div class="bank-card">
+                <div class="bank-header">
+                    <div class="bank-logo">🌾</div>
+                    <div>
+                        <p class="bank-name">NABARD</p>
+                        <p class="bank-type">Development Bank</p>
+                    </div>
+                </div>
+                <div class="loan-stats">
+                    <div class="loan-stat">
+                        <p class="value">4.0%</p>
+                        <p class="label">Interest Rate</p>
+                    </div>
+                    <div class="loan-stat">
+                        <p class="value">₹10L</p>
+                        <p class="label">Max Amount</p>
+                    </div>
+                </div>
+                <ul class="loan-features">
+                    <li>PM-KISAN linked loans</li>
+                    <li>Heavily subsidized rates</li>
+                    <li>Farm equipment financing</li>
+                    <li>Allied activities support</li>
+                </ul>
+                <button class="btn btn-primary" onclick="openLoanModal('NABARD', '4.0%', '₹10 Lakhs')">Apply Now</button>
+            </div>
+
+            <div class="bank-card">
+                <div class="bank-header">
+                    <div class="bank-logo">🌱</div>
+                    <div>
+                        <p class="bank-name">Bank of Baroda</p>
+                        <p class="bank-type">Public Sector Bank</p>
+                    </div>
+                </div>
+                <div class="loan-stats">
+                    <div class="loan-stat">
+                        <p class="value">7.5%</p>
+                        <p class="label">Interest Rate</p>
+                    </div>
+                    <div class="loan-stat">
+                        <p class="value">₹2L</p>
+                        <p class="label">Max Amount</p>
+                    </div>
+                </div>
+                <ul class="loan-features">
+                    <li>Baroda Kisan Card</li>
+                    <li>Minimal documentation</li>
+                    <li>Quick processing</li>
+                    <li>Agri input financing</li>
+                </ul>
+                <button class="btn btn-primary" onclick="openLoanModal('Bank of Baroda', '7.5%', '₹2 Lakhs')">Apply Now</button>
+            </div>
+
+            <div class="bank-card">
+                <div class="bank-header">
+                    <div class="bank-logo">🏪</div>
+                    <div>
+                        <p class="bank-name">HDFC Bank</p>
+                        <p class="bank-type">Private Sector Bank</p>
+                    </div>
+                </div>
+                <div class="loan-stats">
+                    <div class="loan-stat">
+                        <p class="value">8.5%</p>
+                        <p class="label">Interest Rate</p>
+                    </div>
+                    <div class="loan-stat">
+                        <p class="value">₹25L</p>
+                        <p class="label">Max Amount</p>
+                    </div>
+                </div>
+                <ul class="loan-features">
+                    <li>Tractor & equipment loans</li>
+                    <li>Gold loan against crops</li>
+                    <li>Digital application</li>
+                    <li>24/7 customer support</li>
+                </ul>
+                <button class="btn btn-primary" onclick="openLoanModal('HDFC Bank', '8.5%', '₹25 Lakhs')">Apply Now</button>
+            </div>
+
+            <div class="bank-card">
+                <div class="bank-header">
+                    <div class="bank-logo">🏠</div>
+                    <div>
+                        <p class="bank-name">ICICI Bank</p>
+                        <p class="bank-type">Private Sector Bank</p>
+                    </div>
+                </div>
+                <div class="loan-stats">
+                    <div class="loan-stat">
+                        <p class="value">9.0%</p>
+                        <p class="label">Interest Rate</p>
+                    </div>
+                    <div class="loan-stat">
+                        <p class="value">₹50L</p>
+                        <p class="label">Max Amount</p>
+                    </div>
+                </div>
+                <ul class="loan-features">
+                    <li>Farm mechanization loans</li>
+                    <li>Warehouse finance</li>
+                    <li>Pre-approved offers</li>
+                    <li>Online account management</li>
+                </ul>
+                <button class="btn btn-primary" onclick="openLoanModal('ICICI Bank', '9.0%', '₹50 Lakhs')">Apply Now</button>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>How to Apply for Agri Loans</h2>
+            <p>Get financing for seeds, fertilizers, equipment, and more with minimal paperwork.</p>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="icon">📝</div>
+                    <h4>1. Fill Application</h4>
+                    <p>Basic details and land records</p>
+                </div>
+                <div class="info-item">
+                    <div class="icon">📄</div>
+                    <h4>2. Submit Documents</h4>
+                    <p>Aadhaar, land papers, bank statement</p>
+                </div>
+                <div class="info-item">
+                    <div class="icon">✅</div>
+                    <h4>3. Get Approved</h4>
+                    <p>Quick verification process</p>
+                </div>
+                <div class="info-item">
+                    <div class="icon">💰</div>
+                    <h4>4. Receive Funds</h4>
+                    <p>Direct transfer to your account</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loan Application Modal -->
+    <div class="modal-overlay" id="loanModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Apply for Loan</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <form id="loanForm" onsubmit="submitLoanForm(event)">
+                    <div class="form-group">
+                        <label>Selected Bank</label>
+                        <input type="text" id="selectedBank" readonly>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Interest Rate</label>
+                            <input type="text" id="interestRate" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Max Amount</label>
+                            <input type="text" id="maxAmount" readonly>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="fullName" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Aadhaar Number *</label>
+                            <input type="text" id="aadhaar" required placeholder="XXXX XXXX XXXX" maxlength="14">
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile Number *</label>
+                            <input type="tel" id="mobile" required placeholder="10-digit number" maxlength="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Amount Required (₹) *</label>
+                        <input type="number" id="loanAmount" required placeholder="Enter amount in rupees">
+                    </div>
+                    <div class="form-group">
+                        <label>Purpose of Loan *</label>
+                        <select id="loanPurpose" required>
+                            <option value="">Select purpose</option>
+                            <option value="seeds">Seeds & Fertilizers</option>
+                            <option value="equipment">Farm Equipment</option>
+                            <option value="irrigation">Irrigation System</option>
+                            <option value="livestock">Livestock Purchase</option>
+                            <option value="land">Land Development</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Land Area (in acres) *</label>
+                        <input type="number" id="landArea" required placeholder="Total cultivable land">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Submit Application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLoanModal(bank, rate, maxAmt) {
+            document.getElementById('selectedBank').value = bank;
+            document.getElementById('interestRate').value = rate;
+            document.getElementById('maxAmount').value = maxAmt;
+            document.getElementById('loanModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('loanModal').classList.remove('active');
+            // Reset form
+            const form = document.getElementById('loanForm');
+            if (form) form.reset();
+        }
+
+        function submitLoanForm(e) {
+            e.preventDefault();
+            
+            const bank = document.getElementById('selectedBank').value;
+            const name = document.getElementById('fullName').value;
+            
+            document.getElementById('modalBody').innerHTML = `
+                <div class="success-message">
+                    <div class="icon">✅</div>
+                    <h3>Application Submitted!</h3>
+                    <p>Dear ${name}, your loan application for ${bank} has been submitted successfully. A bank representative will contact you within 2-3 business days.</p>
+                    <p style="font-size: 0.85rem; color: var(--gray-500);">Reference ID: JF${Date.now().toString().slice(-8)}</p>
+                    <button class="btn btn-primary" onclick="closeModal()">Close</button>
+                </div>
+            `;
+        }
+
+        // Close modal on overlay click
+        document.getElementById('loanModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Format Aadhaar input
+        document.getElementById('aadhaar')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            e.target.value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+        });
+    </script>
+</body>
+</html>

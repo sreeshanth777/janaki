@@ -1,0 +1,16 @@
+numpy
+pandas
+streamlit
+requests
+folium
+streamlit_folium
+streamlit_js_eval
+scikit-learn
+flask
+flask-cors
+pillow
+
+#Made by Kunsh Bhatia 
+
+
+

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Savings - Janaki Farms</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #84cc16;
+            --primary-light: #a3e635;
+            --primary-dark: #65a30d;
+            --dark: #0c1a0c;
+            --dark-card: #111f11;
+            --dark-border: rgba(132, 204, 22, 0.15);
+            --white: #ffffff;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(12, 26, 12, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+        .nav-links a.active { color: var(--primary); }
+
+        /* Hero Banner */
+        .page-hero {
+            position: relative;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .page-hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .page-hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 40%;
+        }
+
+        .page-hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(12, 26, 12, 0.9) 0%,
+                rgba(12, 26, 12, 0.5) 50%,
+                rgba(12, 26, 12, 0.9) 100%
+            );
+        }
+
+        .page-hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        .page-hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-hero p {
+            color: var(--gray-300);
+            font-size: 1.1rem;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* Main */
+        main {
+            padding: 3rem 6%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Savings Grid */
+        .savings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        @media (max-width: 500px) {
+            .savings-grid { grid-template-columns: 1fr; }
+        }
+
+        .savings-card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .savings-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .savings-card.featured {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(132, 204, 22, 0.08), var(--dark-card));
+        }
+
+        .card-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--dark);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .savings-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .savings-card .subtitle {
+            color: var(--gray-400);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .rate-display {
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .rate-display .rate {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .rate-display .rate span {
+            font-size: 1.5rem;
+            color: var(--gray-400);
+        }
+
+        .rate-display .label {
+            color: var(--gray-400);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Form */
+        .form-group { margin-bottom: 1.25rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--dark-border);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group select option { background: var(--dark); }
+
+        /* Result Box */
+        .calc-result {
+            background: rgba(132, 204, 22, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1.5rem 0;
+            border: 1px solid var(--dark-border);
+        }
+
+        .calc-result .label {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            margin-bottom: 0.3rem;
+        }
+
+        .calc-result .amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .calc-result .interest {
+            font-size: 0.9rem;
+            color: var(--gray-300);
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        /* Benefits Section */
+        .benefits-section {
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .benefits-section h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .benefits-section > p {
+            color: var(--gray-400);
+            margin-bottom: 2.5rem;
+            font-weight: 400;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .benefit-card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+
+        .benefit-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .benefit-card p {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            font-weight: 400;
+        }
+
+        /* Tips */
+        .tips-section {
+            margin-top: 3rem;
+            padding: 2.5rem;
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+        }
+
+        .tips-section h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: start;
+            gap: 0.75rem;
+        }
+
+        .tip-item .num {
+            background: var(--primary);
+            color: var(--dark);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .tip-item p {
+            font-size: 0.9rem;
+            color: var(--gray-300);
+            font-weight: 400;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover { color: var(--white); }
+
+        .modal-body { padding: 2rem; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .rd-summary {
+            background: rgba(132, 204, 22, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .rd-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .rd-summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--dark-border);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .rd-summary-row span:last-child {
+            color: var(--primary);
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .success-message .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-message h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .success-message p {
+            color: var(--gray-400);
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .form-row { grid-template-columns: 1fr; }
+            .page-hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🌾</div>
+            <span class="logo-text">JANAKI</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="advisor.html">Smart Advisor</a></li>
+            <li><a href="loans.html">Agri Loans</a></li>
+            <li><a href="savings.html" class="active">Savings</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="cropmap.html">Crop Map</a></li>
+            <li><a href="chat.html">AI Chat</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-hero">
+        <div class="page-hero-bg">
+            <img src="a2c77c05492aa6037bcf76482cf5d1ed.jpg" alt="Indian farmer with smartphone">
+        </div>
+        <div class="page-hero-content">
+            <h1>💰 Smart Savings</h1>
+            <p>Build wealth with high-interest recurring deposits. Secure your family's future.</p>
+        </div>
+    </div>
+
+    <main>
+        <div class="savings-grid">
+            <div class="savings-card">
+                <h3>📈 Regular RD</h3>
+                <p class="subtitle">For all farmers • 12-60 months</p>
+                
+                <div class="rate-display">
+                    <p class="rate">7.5<span>%</span></p>
+                    <p class="label">per annum interest</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Monthly Deposit Amount (₹)</label>
+                    <input type="number" id="rdAmount1" value="1000" oninput="calculateRD1()">
+                </div>
+                <div class="form-group">
+                    <label>Tenure</label>
+                    <select id="rdTenure1" onchange="calculateRD1()">
+                        <option value="12">12 months (1 year)</option>
+                        <option value="24">24 months (2 years)</option>
+                        <option value="36" selected>36 months (3 years)</option>
+                        <option value="48">48 months (4 years)</option>
+                        <option value="60">60 months (5 years)</option>
+                    </select>
+                </div>
+
+                <div class="calc-result">
+                    <p class="label">Maturity Amount</p>
+                    <p class="amount" id="rdMaturity1">₹40,744</p>
+                    <p class="interest">Interest earned: <span id="rdInterest1">₹4,744</span></p>
+                </div>
+
+                <button class="btn btn-primary" onclick="openRDModal('Regular RD', 7.5, 1)">Open RD Account</button>
+            </div>
+
+            <div class="savings-card featured">
+                <span class="card-badge">🌟 RECOMMENDED</span>
+                <h3>🌾 Kisan Premium RD</h3>
+                <p class="subtitle">Exclusive for farmers • Higher returns</p>
+                
+                <div class="rate-display">
+                    <p class="rate">8.5<span>%</span></p>
+                    <p class="label">per annum interest</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Monthly Deposit Amount (₹)</label>
+                    <input type="number" id="rdAmount2" value="2000" oninput="calculateRD2()">
+                </div>
+                <div class="form-group">
+                    <label>Tenure</label>
+                    <select id="rdTenure2" onchange="calculateRD2()">
+                        <option value="12">12 months (1 year)</option>
+                        <option value="24">24 months (2 years)</option>
+                        <option value="36" selected>36 months (3 years)</option>
+                        <option value="48">48 months (4 years)</option>
+                        <option value="60">60 months (5 years)</option>
+                    </select>
+                </div>
+
+                <div class="calc-result">
+                    <p class="label">Maturity Amount</p>
+                    <p class="amount" id="rdMaturity2">₹82,958</p>
+                    <p class="interest">Interest earned: <span id="rdInterest2">₹10,958</span></p>
+                </div>
+
+                <button class="btn btn-primary" onclick="openRDModal('Kisan Premium RD', 8.5, 2)">Open Premium RD</button>
+            </div>
+        </div>
+
+        <div class="benefits-section">
+            <h2>Why Save with Us?</h2>
+            <p>Secure, guaranteed returns with zero risk to your hard-earned money.</p>
+
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="icon">🔒</div>
+                    <h4>100% Safe</h4>
+                    <p>Government insured deposits up to ₹5 lakhs</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="icon">📊</div>
+                    <h4>Best Rates</h4>
+                    <p>Higher interest than regular savings accounts</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="icon">💳</div>
+                    <h4>Easy Access</h4>
+                    <p>Withdraw partially in emergencies</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="icon">📱</div>
+                    <h4>Track Online</h4>
+                    <p>Monitor your savings anytime, anywhere</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-section">
+            <h3>💡 Financial Literacy Tips</h3>
+            <div class="tips-grid">
+                <div class="tip-item">
+                    <span class="num">1</span>
+                    <p>Start small — even ₹500/month builds wealth over time</p>
+                </div>
+                <div class="tip-item">
+                    <span class="num">2</span>
+                    <p>Save first, spend later — deposit right after harvest income</p>
+                </div>
+                <div class="tip-item">
+                    <span class="num">3</span>
+                    <p>Compound interest doubles money faster than you think</p>
+                </div>
+                <div class="tip-item">
+                    <span class="num">4</span>
+                    <p>Emergency fund should cover 3-6 months of expenses</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- RD Account Modal -->
+    <div class="modal-overlay" id="rdModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="rdModalTitle">Open RD Account</h3>
+                <button class="modal-close" onclick="closeRDModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="rdModalBody">
+                <!-- Form will be populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateRD(P, n, rate) {
+            const r = rate / 100 / 4;
+            const principal = P * n;
+            const maturity = principal + (P * n * (n + 1) / 2) * r / 3;
+            return { principal, maturity, interest: maturity - principal };
+        }
+
+        function calculateRD1() {
+            const P = parseFloat(document.getElementById('rdAmount1').value) || 0;
+            const n = parseInt(document.getElementById('rdTenure1').value) || 12;
+            const result = calculateRD(P, n, 7.5);
+            document.getElementById('rdMaturity1').textContent = '₹' + Math.round(result.maturity).toLocaleString('en-IN');
+            document.getElementById('rdInterest1').textContent = '₹' + Math.round(result.interest).toLocaleString('en-IN');
+        }
+
+        function calculateRD2() {
+            const P = parseFloat(document.getElementById('rdAmount2').value) || 0;
+            const n = parseInt(document.getElementById('rdTenure2').value) || 12;
+            const result = calculateRD(P, n, 8.5);
+            document.getElementById('rdMaturity2').textContent = '₹' + Math.round(result.maturity).toLocaleString('en-IN');
+            document.getElementById('rdInterest2').textContent = '₹' + Math.round(result.interest).toLocaleString('en-IN');
+        }
+
+        function openRDModal(planName, rate, planNum) {
+            const amount = parseFloat(document.getElementById(`rdAmount${planNum}`).value) || 0;
+            const tenure = parseInt(document.getElementById(`rdTenure${planNum}`).value) || 12;
+            const result = calculateRD(amount, tenure, rate);
+
+            document.getElementById('rdModalTitle').textContent = `Open ${planName}`;
+            document.getElementById('rdModalBody').innerHTML = `
+                <div class="rd-summary">
+                    <div class="rd-summary-row">
+                        <span>Plan</span>
+                        <span>${planName}</span>
+                    </div>
+                    <div class="rd-summary-row">
+                        <span>Monthly Deposit</span>
+                        <span>₹${amount.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div class="rd-summary-row">
+                        <span>Tenure</span>
+                        <span>${tenure} months</span>
+                    </div>
+                    <div class="rd-summary-row">
+                        <span>Interest Rate</span>
+                        <span>${rate}% p.a.</span>
+                    </div>
+                    <div class="rd-summary-row">
+                        <span>Maturity Amount</span>
+                        <span>₹${Math.round(result.maturity).toLocaleString('en-IN')}</span>
+                    </div>
+                </div>
+
+                <form id="rdForm" onsubmit="submitRDForm(event, '${planName}', ${amount}, ${tenure})">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="rdFullName" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Aadhaar Number *</label>
+                            <input type="text" id="rdAadhaar" required placeholder="XXXX XXXX XXXX" maxlength="14" oninput="formatAadhaar(this)">
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile Number *</label>
+                            <input type="tel" id="rdMobile" required placeholder="10-digit number" maxlength="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Account Number *</label>
+                        <input type="text" id="rdBankAccount" required placeholder="For auto-debit">
+                    </div>
+                    <div class="form-group">
+                        <label>IFSC Code *</label>
+                        <input type="text" id="rdIFSC" required placeholder="e.g., SBIN0001234" maxlength="11" style="text-transform: uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label>Debit Date (every month) *</label>
+                        <select id="rdDebitDate" required>
+                            <option value="">Select date</option>
+                            <option value="1">1st of every month</option>
+                            <option value="5">5th of every month</option>
+                            <option value="10">10th of every month</option>
+                            <option value="15">15th of every month</option>
+                            <option value="20">20th of every month</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Start RD</button>
+                </form>
+            `;
+            document.getElementById('rdModal').classList.add('active');
+        }
+
+        function closeRDModal() {
+            document.getElementById('rdModal').classList.remove('active');
+        }
+
+        function formatAadhaar(input) {
+            let value = input.value.replace(/\s/g, '').replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            input.value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+        }
+
+        function submitRDForm(e, planName, amount, tenure) {
+            e.preventDefault();
+            
+            const name = document.getElementById('rdFullName').value;
+            const debitDate = document.getElementById('rdDebitDate').value;
+            
+            document.getElementById('rdModalBody').innerHTML = `
+                <div class="success-message">
+                    <div class="icon">🎉</div>
+                    <h3>RD Account Created!</h3>
+                    <p>Dear ${name}, your ${planName} account has been created successfully!</p>
+                    <div class="rd-summary" style="text-align: left;">
+                        <div class="rd-summary-row">
+                            <span>Account ID</span>
+                            <span>RD${Date.now().toString().slice(-8)}</span>
+                        </div>
+                        <div class="rd-summary-row">
+                            <span>Monthly Debit</span>
+                            <span>₹${amount.toLocaleString('en-IN')} on ${debitDate}th</span>
+                        </div>
+                        <div class="rd-summary-row">
+                            <span>First Debit Date</span>
+                            <span>${new Date(Date.now() + 30*24*60*60*1000).toLocaleDateString('en-IN')}</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--gray-500);">You will receive SMS confirmation shortly.</p>
+                    <button class="btn btn-primary" onclick="closeRDModal()">Done</button>
+                </div>
+            `;
+        }
+
+        // Close modal on overlay click
+        document.getElementById('rdModal').addEventListener('click', function(e) {
+            if (e.target === this) closeRDModal();
+        });
+
+        // Initial calculation
+        calculateRD1();
+        calculateRD2();
+    </script>
+</body>
+</html>

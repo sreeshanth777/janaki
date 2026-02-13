@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Advisor - Janaki Farms</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary: #84cc16;
+            --primary-light: #a3e635;
+            --primary-dark: #65a30d;
+            --dark: #0c1a0c;
+            --dark-card: #111f11;
+            --dark-border: rgba(132, 204, 22, 0.15);
+            --white: #ffffff;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --error: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(12, 26, 12, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+        .nav-links a.active { color: var(--primary); }
+
+        /* Hero Banner */
+        .page-hero {
+            position: relative;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .page-hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .page-hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 30%;
+        }
+
+        .page-hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(12, 26, 12, 0.9) 0%,
+                rgba(12, 26, 12, 0.5) 50%,
+                rgba(12, 26, 12, 0.9) 100%
+            );
+        }
+
+        .page-hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .page-hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-hero p {
+            color: var(--gray-300);
+            font-size: 1rem;
+        }
+
+        /* Main Layout */
+        main {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+            padding: 2rem 6%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1100px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--dark-border);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(132, 204, 22, 0.05);
+        }
+
+        .upload-zone.has-image { padding: 1rem; }
+        .upload-zone img { max-width: 100%; max-height: 160px; border-radius: 10px; }
+        .upload-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+        /* Map */
+        #map {
+            height: 200px;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            z-index: 1;
+        }
+
+        .map-info {
+            background: rgba(132, 204, 22, 0.1);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .map-info.has-location { color: var(--primary); }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .form-group { margin-bottom: 0; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--gray-400);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--dark-border);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group select option { background: var(--dark); }
+
+        /* Sliders */
+        .slider-row { margin-bottom: 1.25rem; }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-300);
+        }
+
+        .slider-header span:last-child {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.9rem 1.75rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.05);
+            color: var(--white);
+            border: 1px solid var(--dark-border);
+            font-size: 0.85rem;
+            padding: 0.6rem 1rem;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Results */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-card {
+            background: rgba(132, 204, 22, 0.08);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .result-card .icon { font-size: 1.75rem; margin-bottom: 0.4rem; }
+        .result-card .value { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+        .result-card .label { font-size: 0.75rem; color: var(--gray-400); }
+
+        /* Soil Result */
+        .soil-result {
+            background: rgba(132, 204, 22, 0.1);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .soil-result h4 { font-size: 1.3rem; color: var(--primary); margin-bottom: 0.25rem; }
+        .soil-result p { font-size: 0.85rem; color: var(--gray-400); }
+
+        .crop-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .crop-tag {
+            background: rgba(255,255,255,0.08);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* Report */
+        .report-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .report-box pre {
+            font-family: 'DM Sans', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            line-height: 1.7;
+            color: var(--gray-300);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading.active { display: block; }
+
+        .spinner {
+            width: 45px;
+            height: 45px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none !important; }
+
+        /* Error State */
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .warning-msg {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: #fbbf24;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Tips List */
+        .tips-list {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            padding-left: 1.25rem;
+            font-weight: 400;
+        }
+
+        .tips-list li { margin-bottom: 0.4rem; }
+
+        /* Fertilizer Alternatives */
+        .alternatives-list { margin-top: 1rem; }
+
+        .original-cost {
+            background: rgba(255,255,255,0.03);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .alternative-option {
+            background: rgba(132, 204, 22, 0.08);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .alt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .savings-badge {
+            background: var(--primary);
+            color: var(--dark);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .alt-details {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            margin-bottom: 0.25rem;
+        }
+
+        .alt-total {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .fallback-options { margin-top: 0.5rem; }
+
+        .fallback-options p {
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-400);
+        }
+
+        .btn-fallback {
+            background: rgba(132, 204, 22, 0.1);
+            border: 1px solid var(--dark-border);
+            color: var(--primary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin: 0.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-fallback:hover {
+            background: rgba(132, 204, 22, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🌾</div>
+            <span class="logo-text">JANAKI</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="advisor.html" class="active">Smart Advisor</a></li>
+            <li><a href="loans.html">Agri Loans</a></li>
+            <li><a href="savings.html">Savings</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="cropmap.html">Crop Map</a></li>
+            <li><a href="chat.html">AI Chat</a></li>
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <div class="page-hero-bg">
+            <img src="a2c77c05492aa6037bcf76482cf5d1ed.jpg" alt="Indian farmer with phone">
+        </div>
+        <div class="page-hero-content">
+            <h1>🧠 Smart Advisor</h1>
+            <p>AI-powered crop recommendations and soil analysis for better yields.</p>
+        </div>
+    </section>
+
+    <main>
+        <!-- Sidebar -->
+        <aside>
+            <div class="card">
+                <h3 class="card-title">📷 Soil Analysis</h3>
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('soilImage').click()">
+                    <div id="uploadPreview">
+                        <div class="upload-icon">🌍</div>
+                        <p style="font-weight: 500;">Upload soil image</p>
+                        <p style="font-size: 0.8rem; color: var(--gray-500);">Click to browse</p>
+                    </div>
+                </div>
+                <input type="file" id="soilImage" accept="image/*" style="display:none" onchange="previewImage(this)">
+                <button class="btn btn-primary" style="margin-top: 1rem;" id="analyzeSoilBtn" onclick="analyzeSoil()">🔬 Analyze Soil</button>
+
+                <div id="soilResult" class="soil-result hidden">
+                    <h4 id="soilTypeName">--</h4>
+                    <p id="soilConfidence">--</p>
+                    <div id="cropTags" class="crop-tags"></div>
+                </div>
+                <div id="soilError" class="error-msg hidden"></div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">📍 Select Location</h3>
+                <div id="map"></div>
+                <div class="map-info" id="mapInfo">
+                    <span>📍</span>
+                    <span id="locationText">Click on map to select location</span>
+                </div>
+                <button class="btn btn-secondary" style="margin-top: 1rem;" id="detectLocationBtn" onclick="detectLocation()">📍 Auto-detect Location</button>
+                
+                <div id="locationError" class="error-msg hidden"></div>
+                <div id="locationWarning" class="warning-msg hidden"></div>
+                <div id="locationFallback" class="fallback-options hidden"></div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">💡 Tips</h3>
+                <ul class="tips-list">
+                    <li>Take photos in good lighting</li>
+                    <li>Include top 6 inches of soil</li>
+                    <li>Remove debris before photo</li>
+                    <li>Dry soil gives best results</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div>
+            <div class="card">
+                <h3 class="card-title">📍 Location Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>State</label>
+                        <select id="state" onchange="loadDistricts()">
+                            <option value="">Select State</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>District</label>
+                        <select id="district">
+                            <option value="">Select District</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label>Latitude</label>
+                        <input type="number" id="lat" placeholder="Auto from map" step="0.0001" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude</label>
+                        <input type="number" id="lon" placeholder="Auto from map" step="0.0001" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">🌾 Crop & Weather</h3>
+                <div class="form-grid" style="margin-bottom: 1.25rem;">
+                    <div class="form-group">
+                        <label>Crop</label>
+                        <select id="crop">
+                            <option value="Rice">Rice</option>
+                            <option value="Wheat">Wheat</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Maize">Maize</option>
+                            <option value="Sugarcane">Sugarcane</option>
+                            <option value="Groundnut">Groundnut</option>
+                            <option value="Potato">Potato</option>
+                            <option value="Tomato">Tomato</option>
+                            <option value="Soybean">Soybean</option>
+                            <option value="Mustard">Mustard</option>
+                            <option value="Gram">Gram</option>
+                            <option value="Onion">Onion</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Area (hectares)</label>
+                        <input type="number" id="area" value="1" min="0.1" step="0.1">
+                    </div>
+                </div>
+
+                <div class="slider-row">
+                    <div class="slider-header"><span>🌡️ Temperature</span><span id="tempValue">28°C</span></div>
+                    <input type="range" id="temp" min="10" max="45" value="28" oninput="updateSlider('temp','°C')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header"><span>💧 Humidity</span><span id="humidityValue">70%</span></div>
+                    <input type="range" id="humidity" min="30" max="100" value="70" oninput="updateSlider('humidity','%')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header"><span>🌧️ Rainfall (mm)</span><span id="rainfallValue">100</span></div>
+                    <input type="range" id="rainfall" min="0" max="300" value="100" oninput="updateSlider('rainfall','')">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">🧪 Soil Nutrients (mg/kg)</h3>
+                <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="form-group"><label>Nitrogen (N)</label><input type="number" id="nitrogen" value="50" min="0"></div>
+                    <div class="form-group"><label>Phosphorus (P)</label><input type="number" id="phosphorus" value="30" min="0"></div>
+                    <div class="form-group"><label>Potassium (K)</label><input type="number" id="potassium" value="40" min="0"></div>
+                </div>
+                <button class="btn btn-primary" style="margin-top: 1.25rem;" id="adviceBtn" onclick="getSmartAdvice()">🧠 Get Smart Advice</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="color: var(--gray-400);">Analyzing your farm conditions...</p>
+            </div>
+
+            <div id="resultsSection" class="hidden">
+                <div class="results-grid" id="statsGrid"></div>
+                
+                <div id="fertilizerAlternatives" class="card hidden"></div>
+                
+                <div class="card">
+                    <h3 class="card-title">📋 Detailed Report</h3>
+                    <div class="report-box">
+                        <pre id="fullReport"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adviceError" class="error-msg hidden"></div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const API_BASE = 'http://127.0.0.1:5000/api';
+
+        // Map initialization
+        let map, marker;
+        let selectedLat = null, selectedLon = null;
+
+        const INDIA_DATA = {
+            "Andhra Pradesh": ["Anantapur", "Guntur", "Krishna", "Nellore", "Visakhapatnam", "Chittoor", "East Godavari", "West Godavari"],
+            "Bihar": ["Bhagalpur", "Gaya", "Muzaffarpur", "Patna", "Purnia", "Nalanda", "Vaishali"],
+            "Gujarat": ["Ahmedabad", "Rajkot", "Surat", "Vadodara", "Junagadh", "Kutch"],
+            "Haryana": ["Ambala", "Gurugram", "Hisar", "Karnal", "Rohtak", "Panipat", "Faridabad"],
+            "Karnataka": ["Bangalore", "Belagavi", "Mysore", "Mangalore", "Hubli", "Dharwad", "Bellary"],
+            "Madhya Pradesh": ["Bhopal", "Gwalior", "Indore", "Jabalpur", "Ujjain", "Rewa"],
+            "Maharashtra": ["Mumbai", "Nagpur", "Nashik", "Pune", "Aurangabad", "Kolhapur", "Solapur"],
+            "Punjab": ["Amritsar", "Jalandhar", "Ludhiana", "Patiala", "Bathinda", "Mohali"],
+            "Rajasthan": ["Jaipur", "Jodhpur", "Kota", "Udaipur", "Ajmer", "Bikaner"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Salem", "Trichy", "Tirunelveli"],
+            "Uttar Pradesh": ["Agra", "Kanpur", "Lucknow", "Varanasi", "Meerut", "Allahabad", "Gorakhpur"],
+            "West Bengal": ["Darjeeling", "Howrah", "Kolkata", "Siliguri", "Durgapur"]
+        };
+
+        const STATE_COORDS = {
+            "Andhra Pradesh": [15.9129, 79.7400],
+            "Bihar": [25.0961, 85.3131],
+            "Gujarat": [22.2587, 71.1924],
+            "Haryana": [29.0588, 76.0856],
+            "Karnataka": [15.3173, 75.7139],
+            "Madhya Pradesh": [22.9734, 78.6569],
+            "Maharashtra": [19.7515, 75.7139],
+            "Punjab": [31.1471, 75.3412],
+            "Rajasthan": [27.0238, 74.2179],
+            "Tamil Nadu": [11.1271, 78.6569],
+            "Uttar Pradesh": [26.8467, 80.9462],
+            "West Bengal": [22.9868, 87.8550]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Populate states
+            const select = document.getElementById('state');
+            Object.keys(INDIA_DATA).sort().forEach(state => {
+                select.innerHTML += `<option value="${state}">${state}</option>`;
+            });
+
+            // Initialize map centered on India
+            map = L.map('map').setView([20.5937, 78.9629], 5);
+            
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap, © CARTO'
+            }).addTo(map);
+
+            // Map click handler
+            map.on('click', function(e) {
+                selectedLat = e.latlng.lat;
+                selectedLon = e.latlng.lng;
+
+                if (marker) {
+                    marker.setLatLng(e.latlng);
+                } else {
+                    marker = L.marker(e.latlng, {
+                        icon: L.divIcon({
+                            className: 'custom-marker',
+                            html: '<div style="background: #84cc16; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.3);"></div>',
+                            iconSize: [20, 20],
+                            iconAnchor: [10, 10]
+                        })
+                    }).addTo(map);
+                }
+
+                document.getElementById('lat').value = selectedLat.toFixed(4);
+                document.getElementById('lon').value = selectedLon.toFixed(4);
+                document.getElementById('locationText').textContent = `Selected: ${selectedLat.toFixed(4)}, ${selectedLon.toFixed(4)}`;
+                document.getElementById('mapInfo').classList.add('has-location');
+
+                detectStateFromCoords(selectedLat, selectedLon);
+            });
+        });
+
+        function detectStateFromCoords(lat, lon) {
+            let closestState = null;
+            let minDist = Infinity;
+
+            for (const [state, coords] of Object.entries(STATE_COORDS)) {
+                const dist = Math.sqrt(Math.pow(lat - coords[0], 2) + Math.pow(lon - coords[1], 2));
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestState = state;
+                }
+            }
+
+            if (closestState && minDist < 5) {
+                document.getElementById('state').value = closestState;
+                loadDistricts();
+            }
+        }
+
+        function loadDistricts() {
+            const state = document.getElementById('state').value;
+            const districtSelect = document.getElementById('district');
+            districtSelect.innerHTML = '<option value="">Select District</option>';
+            
+            if (state && INDIA_DATA[state]) {
+                INDIA_DATA[state].forEach(d => {
+                    districtSelect.innerHTML += `<option value="${d}">${d}</option>`;
+                });
+
+                if (STATE_COORDS[state]) {
+                    map.setView(STATE_COORDS[state], 7);
+                }
+            }
+        }
+
+        function updateSlider(id, suffix) {
+            document.getElementById(id + 'Value').textContent = document.getElementById(id).value + suffix;
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('uploadPreview').innerHTML = `<img src="${e.target.result}">`;
+                    document.getElementById('uploadZone').classList.add('has-image');
+                };
+                reader.readAsDataURL(input.files[0]);
+                
+                document.getElementById('soilResult').classList.add('hidden');
+                document.getElementById('soilError').classList.add('hidden');
+            }
+        }
+
+        async function analyzeSoil() {
+            const fileInput = document.getElementById('soilImage');
+            const btn = document.getElementById('analyzeSoilBtn');
+            const errorDiv = document.getElementById('soilError');
+            const resultDiv = document.getElementById('soilResult');
+
+            errorDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+
+            if (!fileInput.files[0]) { 
+                errorDiv.textContent = '⚠️ Please upload an image first';
+                errorDiv.classList.remove('hidden');
+                return; 
+            }
+
+            btn.disabled = true;
+            btn.textContent = '🔄 Analyzing...';
+
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+
+            try {
+                const res = await fetch(`${API_BASE}/predict-image`, { 
+                    method: 'POST', 
+                    body: formData 
+                });
+                
+                const data = await res.json();
+                
+                if (data.error) { 
+                    errorDiv.innerHTML = `⚠️ ${data.error}<br><small style="color: var(--gray-500);">Tip: Make sure the soil classifier model is trained.</small>`;
+                    errorDiv.classList.remove('hidden');
+                } else {
+                    resultDiv.classList.remove('hidden');
+                    document.getElementById('soilTypeName').textContent = data.top_prediction || 'Unknown';
+                    document.getElementById('soilConfidence').textContent = `${(data.confidence || 0).toFixed(1)}% confidence`;
+                    document.getElementById('cropTags').innerHTML = (data.recommended_crops || []).map(c => 
+                        `<span class="crop-tag">${c}</span>`).join('');
+                }
+            } catch (e) { 
+                errorDiv.textContent = `⚠️ Connection error: ${e.message}`;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔬 Analyze Soil';
+            }
+        }
+
+        async function detectLocation() {
+            const btn = document.getElementById('detectLocationBtn');
+            const errorDiv = document.getElementById('locationError');
+            
+            btn.disabled = true;
+            btn.textContent = '🔄 Detecting...';
+            errorDiv.classList.add('hidden');
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        updateLocationUI(lat, lon, { location_name: `${lat.toFixed(4)}, ${lon.toFixed(4)}` });
+                        btn.disabled = false;
+                        btn.textContent = '📍 Auto-detect Location';
+                    },
+                    (error) => {
+                        errorDiv.textContent = '❌ Could not detect location. Please select manually on the map.';
+                        errorDiv.classList.remove('hidden');
+                        btn.disabled = false;
+                        btn.textContent = '📍 Auto-detect Location';
+                    },
+                    { timeout: 10000, enableHighAccuracy: true }
+                );
+            } else {
+                errorDiv.textContent = '❌ Geolocation not supported. Please select manually on the map.';
+                errorDiv.classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = '📍 Auto-detect Location';
+            }
+        }
+        
+        function updateLocationUI(lat, lon, locationData) {
+            selectedLat = lat;
+            selectedLon = lon;
+            
+            if (marker) {
+                marker.setLatLng([lat, lon]);
+            } else {
+                marker = L.marker([lat, lon], {
+                    icon: L.divIcon({
+                        className: 'custom-marker',
+                        html: '<div style="background: #84cc16; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.3);"></div>',
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10]
+                    })
+                }).addTo(map);
+            }
+            map.setView([lat, lon], 10);
+            
+            document.getElementById('lat').value = lat.toFixed(4);
+            document.getElementById('lon').value = lon.toFixed(4);
+            document.getElementById('locationText').textContent = locationData.location_name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            document.getElementById('mapInfo').classList.add('has-location');
+            
+            detectStateFromCoords(lat, lon);
+        }
+
+        async function getSmartAdvice() {
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('resultsSection');
+            const errorDiv = document.getElementById('adviceError');
+            const btn = document.getElementById('adviceBtn');
+
+            errorDiv.classList.add('hidden');
+            results.classList.add('hidden');
+            loading.classList.add('active');
+            btn.disabled = true;
+
+            const data = {
+                state: document.getElementById('state').value,
+                crop: document.getElementById('crop').value,
+                area: document.getElementById('area').value,
+                temperature: document.getElementById('temp').value,
+                humidity: document.getElementById('humidity').value,
+                rainfall: document.getElementById('rainfall').value,
+                n: document.getElementById('nitrogen').value,
+                p: document.getElementById('phosphorus').value,
+                k: document.getElementById('potassium').value
+            };
+
+            if (selectedLat && selectedLon) {
+                data.lat = selectedLat;
+                data.lon = selectedLon;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/smart-advice`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const advice = await res.json();
+                loading.classList.remove('active');
+
+                if (advice.error) { 
+                    errorDiv.textContent = `⚠️ ${advice.error}`;
+                    errorDiv.classList.remove('hidden');
+                } else {
+                    results.classList.remove('hidden');
+                    displayResults(advice);
+                    await showFertilizerAlternatives(advice);
+                }
+            } catch (e) {
+                loading.classList.remove('active');
+                errorDiv.textContent = `⚠️ Connection error: ${e.message}`;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+        
+        function displayResults(advice) {
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="result-card"><div class="icon">🌍</div><div class="value">${advice.soil?.soil_type || 'Unknown'}</div><div class="label">Soil Type</div></div>
+                <div class="result-card"><div class="icon">${advice.crop_suitability?.is_suitable ? '✅' : '⚠️'}</div><div class="value">${advice.crop_suitability?.suitability || 'Unknown'}</div><div class="label">Crop Suitability</div></div>
+                <div class="result-card"><div class="icon">💧</div><div class="value">${advice.water?.daily_requirement || 'N/A'}</div><div class="label">Water Need</div></div>
+                <div class="result-card"><div class="icon">🌱</div><div class="value">${advice.fertilizer?.recommended || 'N/A'}</div><div class="label">Fertilizer</div></div>
+            `;
+            
+            document.getElementById('fullReport').textContent = advice.formatted || 'No detailed report available.';
+        }
+        
+        async function showFertilizerAlternatives(advice) {
+            if (!advice.fertilizer?.recommended) return;
+            
+            try {
+                const res = await fetch(`${API_BASE}/fertilizer/alternatives`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        recommended_fertilizer: advice.fertilizer.recommended,
+                        required_n: document.getElementById('nitrogen').value,
+                        required_p: document.getElementById('phosphorus').value,
+                        required_k: document.getElementById('potassium').value,
+                        area_hectares: document.getElementById('area').value
+                    })
+                });
+                
+                const alternatives = await res.json();
+                
+                if (alternatives.alternatives && alternatives.alternatives.length > 0) {
+                    const alternativesDiv = document.getElementById('fertilizerAlternatives');
+                    alternativesDiv.innerHTML = `
+                        <h3 class="card-title">💰 Cost-Effective Alternatives</h3>
+                        <div class="alternatives-list">
+                            <div class="original-cost">
+                                <strong>Recommended:</strong> ${alternatives.original.fertilizer} 
+                                (${alternatives.original.quantity_kg}kg) - ₹${alternatives.original.cost}
+                            </div>
+                            ${alternatives.alternatives.map(alt => `
+                                <div class="alternative-option">
+                                    <div class="alt-header">
+                                        <strong>${alt.name}</strong>
+                                        <span class="savings-badge">Save ₹${alt.savings} (${alt.savings_percent}%)</span>
+                                    </div>
+                                    <div class="alt-details">
+                                        ${alt.combination.map(item => 
+                                            `${item.fertilizer}: ${item.quantity_kg}kg (₹${item.cost})`
+                                        ).join(' + ')}
+                                    </div>
+                                    <div class="alt-total">Total: ₹${alt.total_cost}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    alternativesDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.log('Failed to load fertilizer alternatives:', error);
+            }
+        }
+    </script>
+</body>
+</html>

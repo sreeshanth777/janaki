@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Map - Janaki Farms</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary: #84cc16;
+            --primary-light: #a3e635;
+            --primary-dark: #65a30d;
+            --dark: #0c1a0c;
+            --dark-card: #111f11;
+            --dark-border: rgba(132, 204, 22, 0.15);
+            --white: #ffffff;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(12, 26, 12, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+        .nav-links a.active { color: var(--primary); }
+
+        /* Page Header */
+        .page-header {
+            padding: 2rem 6%;
+            text-align: center;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--gray-400);
+            font-weight: 400;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: calc(100vh - 140px);
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--dark-card);
+            border-right: 1px solid var(--dark-border);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        /* Crop Filter */
+        .crop-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .crop-btn {
+            padding: 0.5rem 0.85rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            color: var(--gray-400);
+            font-family: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .crop-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .crop-btn.active {
+            background: var(--primary);
+            color: var(--dark);
+            border-color: var(--primary);
+        }
+
+        /* Legend */
+        .legend {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .legend-item:last-child { margin-bottom: 0; }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+        }
+
+        /* Stats Panel */
+        .stats-panel {
+            background: rgba(132, 204, 22, 0.08);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .stat-row:last-child { margin-bottom: 0; }
+
+        .stat-row .label { color: var(--gray-400); }
+        .stat-row .value { color: var(--primary); font-weight: 600; }
+
+        /* Map Container */
+        .map-container {
+            position: relative;
+        }
+
+        #map {
+            height: 100%;
+            min-height: 500px;
+            background: var(--dark);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(12, 26, 12, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            width: 280px;
+            z-index: 500;
+            display: none;
+        }
+
+        .info-panel.active { display: block; }
+
+        .info-panel h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-panel .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            font-size: 1.25rem;
+            cursor: pointer;
+        }
+
+        .crop-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 1rem;
+        }
+
+        .crop-chip {
+            background: rgba(132, 204, 22, 0.15);
+            color: var(--primary);
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* Custom Leaflet Styles */
+        .leaflet-popup-content-wrapper {
+            background: rgba(12, 26, 12, 0.95);
+            color: var(--white);
+            border-radius: 12px;
+            border: 1px solid var(--dark-border);
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(12, 26, 12, 0.95);
+        }
+
+        .leaflet-container {
+            background: var(--dark);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .sidebar { display: none; }
+            .info-panel { width: calc(100% - 40px); }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🌾</div>
+            <span class="logo-text">JANAKI</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="advisor.html">Smart Advisor</a></li>
+            <li><a href="loans.html">Agri Loans</a></li>
+            <li><a href="savings.html">Savings</a></li>
+            <li><a href="marketplace.html">Marketplace</a></li>
+            <li><a href="cropmap.html" class="active">Crop Map</a></li>
+            <li><a href="chat.html">AI Chat</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-header">
+        <h1>🗺️ India Crop Production Map</h1>
+        <p>Interactive heat map showing major crop production regions across India</p>
+    </div>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Select Crop</h3>
+                <div class="crop-filter" id="cropFilter">
+                    <button class="crop-btn active" data-crop="all">All Crops</button>
+                    <button class="crop-btn" data-crop="wheat">🌾 Wheat</button>
+                    <button class="crop-btn" data-crop="rice">🍚 Rice</button>
+                    <button class="crop-btn" data-crop="cotton">🧵 Cotton</button>
+                    <button class="crop-btn" data-crop="sugarcane">🎋 Sugarcane</button>
+                    <button class="crop-btn" data-crop="groundnut">🥜 Groundnut</button>
+                    <button class="crop-btn" data-crop="maize">🌽 Maize</button>
+                    <button class="crop-btn" data-crop="soybean">🫘 Soybean</button>
+                    <button class="crop-btn" data-crop="pulses">🫛 Pulses</button>
+                    <button class="crop-btn" data-crop="potato">🥔 Potato</button>
+                    <button class="crop-btn" data-crop="onion">🧅 Onion</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Production Level</h3>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #166534;"></div>
+                        <span>Very High (&gt;5M tonnes)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #22c55e;"></div>
+                        <span>High (2-5M tonnes)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #a3e635;"></div>
+                        <span>Medium (1-2M tonnes)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fbbf24;"></div>
+                        <span>Moderate (0.5-1M tonnes)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f97316;"></div>
+                        <span>Low (&lt;0.5M tonnes)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Selected Crop Stats</h3>
+                <div class="stats-panel">
+                    <div class="stat-row">
+                        <span class="label">Total Production</span>
+                        <span class="value" id="totalProd">110.59 MT</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Top Producer</span>
+                        <span class="value" id="topProd">UP (Wheat)</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Major Season</span>
+                        <span class="value" id="majorSeason">Rabi</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">States Growing</span>
+                        <span class="value" id="statesCount">12</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="info-panel" id="infoPanel">
+                <button class="close-btn" onclick="closeInfoPanel()">&times;</button>
+                <h3 id="stateName">State Name</h3>
+                <div class="stat-row">
+                    <span class="label">Total Area</span>
+                    <span class="value" id="areaValue">--</span>
+                </div>
+                <div class="stat-row">
+                    <span class="label">Production</span>
+                    <span class="value" id="prodValue">--</span>
+                </div>
+                <div class="stat-row">
+                    <span class="label">Yield</span>
+                    <span class="value" id="yieldValue">--</span>
+                </div>
+                <div class="crop-list" id="cropList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const stateData = {
+            "Uttar Pradesh": {
+                coords: [26.8467, 80.9462],
+                crops: {
+                    wheat: { production: 35, level: 5 },
+                    rice: { production: 15, level: 4 },
+                    sugarcane: { production: 180, level: 5 },
+                    potato: { production: 16, level: 5 },
+                    pulses: { production: 2.5, level: 3 }
+                },
+                area: "243,290 sq km",
+                mainCrops: ["Wheat", "Rice", "Sugarcane", "Potato"]
+            },
+            "Punjab": {
+                coords: [31.1471, 75.3412],
+                crops: {
+                    wheat: { production: 18, level: 5 },
+                    rice: { production: 12, level: 4 },
+                    cotton: { production: 1.2, level: 3 },
+                    maize: { production: 0.5, level: 2 }
+                },
+                area: "50,362 sq km",
+                mainCrops: ["Wheat", "Rice", "Cotton"]
+            },
+            "Haryana": {
+                coords: [29.0588, 76.0856],
+                crops: {
+                    wheat: { production: 12, level: 4 },
+                    rice: { production: 4.5, level: 3 },
+                    cotton: { production: 2.5, level: 3 },
+                    sugarcane: { production: 8, level: 3 }
+                },
+                area: "44,212 sq km",
+                mainCrops: ["Wheat", "Rice", "Cotton", "Sugarcane"]
+            },
+            "Madhya Pradesh": {
+                coords: [22.9734, 78.6569],
+                crops: {
+                    wheat: { production: 20, level: 5 },
+                    soybean: { production: 6, level: 5 },
+                    pulses: { production: 5, level: 5 },
+                    maize: { production: 2, level: 3 }
+                },
+                area: "308,252 sq km",
+                mainCrops: ["Wheat", "Soybean", "Pulses"]
+            },
+            "Maharashtra": {
+                coords: [19.7515, 75.7139],
+                crops: {
+                    cotton: { production: 8, level: 5 },
+                    sugarcane: { production: 95, level: 5 },
+                    soybean: { production: 4, level: 4 },
+                    onion: { production: 8, level: 5 },
+                    groundnut: { production: 1.5, level: 3 }
+                },
+                area: "307,713 sq km",
+                mainCrops: ["Cotton", "Sugarcane", "Onion", "Soybean"]
+            },
+            "Gujarat": {
+                coords: [22.2587, 71.1924],
+                crops: {
+                    cotton: { production: 9, level: 5 },
+                    groundnut: { production: 3.5, level: 5 },
+                    wheat: { production: 3, level: 2 },
+                    rice: { production: 2, level: 2 }
+                },
+                area: "196,024 sq km",
+                mainCrops: ["Cotton", "Groundnut", "Wheat"]
+            },
+            "Rajasthan": {
+                coords: [27.0238, 74.2179],
+                crops: {
+                    wheat: { production: 11, level: 4 },
+                    pulses: { production: 3, level: 4 },
+                    groundnut: { production: 1, level: 2 },
+                    maize: { production: 1.5, level: 2 }
+                },
+                area: "342,239 sq km",
+                mainCrops: ["Wheat", "Pulses", "Mustard"]
+            },
+            "West Bengal": {
+                coords: [22.9868, 87.8550],
+                crops: {
+                    rice: { production: 16, level: 5 },
+                    potato: { production: 12, level: 5 },
+                    wheat: { production: 1, level: 1 }
+                },
+                area: "88,752 sq km",
+                mainCrops: ["Rice", "Potato", "Jute"]
+            },
+            "Andhra Pradesh": {
+                coords: [15.9129, 79.7400],
+                crops: {
+                    rice: { production: 13, level: 5 },
+                    groundnut: { production: 2, level: 4 },
+                    cotton: { production: 1.5, level: 3 },
+                    sugarcane: { production: 15, level: 3 }
+                },
+                area: "162,968 sq km",
+                mainCrops: ["Rice", "Groundnut", "Cotton"]
+            },
+            "Tamil Nadu": {
+                coords: [11.1271, 78.6569],
+                crops: {
+                    rice: { production: 8, level: 4 },
+                    groundnut: { production: 1.2, level: 3 },
+                    sugarcane: { production: 35, level: 4 },
+                    maize: { production: 1.5, level: 2 }
+                },
+                area: "130,058 sq km",
+                mainCrops: ["Rice", "Sugarcane", "Groundnut"]
+            },
+            "Karnataka": {
+                coords: [15.3173, 75.7139],
+                crops: {
+                    rice: { production: 4, level: 3 },
+                    maize: { production: 4, level: 4 },
+                    sugarcane: { production: 45, level: 4 },
+                    cotton: { production: 1.8, level: 3 },
+                    groundnut: { production: 1, level: 2 }
+                },
+                area: "191,791 sq km",
+                mainCrops: ["Sugarcane", "Maize", "Rice", "Cotton"]
+            },
+            "Bihar": {
+                coords: [25.0961, 85.3131],
+                crops: {
+                    rice: { production: 8, level: 4 },
+                    wheat: { production: 6, level: 3 },
+                    maize: { production: 3, level: 4 },
+                    potato: { production: 2, level: 3 }
+                },
+                area: "94,163 sq km",
+                mainCrops: ["Rice", "Wheat", "Maize"]
+            },
+            "Odisha": {
+                coords: [20.9517, 85.0985],
+                crops: {
+                    rice: { production: 10, level: 5 },
+                    pulses: { production: 1, level: 2 },
+                    groundnut: { production: 0.5, level: 1 }
+                },
+                area: "155,707 sq km",
+                mainCrops: ["Rice", "Pulses"]
+            },
+            "Telangana": {
+                coords: [18.1124, 79.0193],
+                crops: {
+                    rice: { production: 9, level: 4 },
+                    cotton: { production: 5, level: 4 },
+                    maize: { production: 2.5, level: 3 },
+                    soybean: { production: 0.5, level: 1 }
+                },
+                area: "112,077 sq km",
+                mainCrops: ["Rice", "Cotton", "Maize"]
+            }
+        };
+
+        const cropStats = {
+            all: { total: "284.8 MT", top: "UP (Multi-crop)", season: "All Year", states: 14 },
+            wheat: { total: "110.59 MT", top: "Uttar Pradesh", season: "Rabi", states: 12 },
+            rice: { total: "118.87 MT", top: "West Bengal", season: "Kharif", states: 14 },
+            cotton: { total: "36.2 M Bales", top: "Gujarat", season: "Kharif", states: 10 },
+            sugarcane: { total: "405.4 MT", top: "Uttar Pradesh", season: "Annual", states: 8 },
+            groundnut: { total: "10.24 MT", top: "Gujarat", season: "Kharif", states: 9 },
+            maize: { total: "33.73 MT", top: "Karnataka", season: "Kharif", states: 12 },
+            soybean: { total: "12.89 MT", top: "MP", season: "Kharif", states: 5 },
+            pulses: { total: "27.3 MT", top: "MP", season: "Rabi", states: 14 },
+            potato: { total: "53.58 MT", top: "UP", season: "Rabi", states: 8 },
+            onion: { total: "26.64 MT", top: "Maharashtra", season: "Rabi", states: 10 }
+        };
+
+        let map = L.map('map').setView([22.5937, 78.9629], 5);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap, &copy; CARTO'
+        }).addTo(map);
+
+        let markers = [];
+        let selectedCrop = 'all';
+
+        function getColor(level) {
+            const colors = {
+                5: '#166534',
+                4: '#22c55e',
+                3: '#a3e635',
+                2: '#fbbf24',
+                1: '#f97316'
+            };
+            return colors[level] || '#666';
+        }
+
+        function getRadius(level) {
+            return 15 + (level * 8);
+        }
+
+        function clearMarkers() {
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+        }
+
+        function updateMap(crop) {
+            clearMarkers();
+            selectedCrop = crop;
+
+            for (const [state, data] of Object.entries(stateData)) {
+                let level = 0;
+                let production = 0;
+
+                if (crop === 'all') {
+                    const cropLevels = Object.values(data.crops).map(c => c.level);
+                    level = Math.round(cropLevels.reduce((a, b) => a + b, 0) / cropLevels.length);
+                    production = Object.values(data.crops).reduce((a, b) => a + b.production, 0);
+                } else if (data.crops[crop]) {
+                    level = data.crops[crop].level;
+                    production = data.crops[crop].production;
+                } else {
+                    continue;
+                }
+
+                const marker = L.circleMarker(data.coords, {
+                    radius: getRadius(level),
+                    fillColor: getColor(level),
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 0.9,
+                    fillOpacity: 0.7
+                }).addTo(map);
+
+                marker.on('click', () => showStateInfo(state, data, crop));
+                marker.bindTooltip(state, { permanent: false, direction: 'top' });
+
+                markers.push(marker);
+            }
+
+            const stats = cropStats[crop];
+            document.getElementById('totalProd').textContent = stats.total;
+            document.getElementById('topProd').textContent = stats.top;
+            document.getElementById('majorSeason').textContent = stats.season;
+            document.getElementById('statesCount').textContent = stats.states;
+        }
+
+        function showStateInfo(state, data, crop) {
+            const panel = document.getElementById('infoPanel');
+            document.getElementById('stateName').textContent = `📍 ${state}`;
+            document.getElementById('areaValue').textContent = data.area;
+
+            let production = 0;
+            if (crop === 'all') {
+                production = Object.values(data.crops).reduce((a, b) => a + b.production, 0);
+            } else if (data.crops[crop]) {
+                production = data.crops[crop].production;
+            }
+            
+            document.getElementById('prodValue').textContent = production.toFixed(1) + ' MT';
+            document.getElementById('yieldValue').textContent = (production / 10 * 1000).toFixed(0) + ' kg/ha';
+
+            document.getElementById('cropList').innerHTML = data.mainCrops.map(c => 
+                `<span class="crop-chip">${c}</span>`
+            ).join('');
+
+            panel.classList.add('active');
+        }
+
+        function closeInfoPanel() {
+            document.getElementById('infoPanel').classList.remove('active');
+        }
+
+        document.querySelectorAll('.crop-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.crop-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                updateMap(this.dataset.crop);
+            });
+        });
+
+        updateMap('all');
+    </script>
+</body>
+</html>

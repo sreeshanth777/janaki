@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmMarket - Janaki Farms</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #84cc16;
+            --primary-light: #a3e635;
+            --primary-dark: #65a30d;
+            --dark: #0c1a0c;
+            --dark-card: #111f11;
+            --dark-border: rgba(132, 204, 22, 0.15);
+            --white: #ffffff;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --red: #ef4444;
+            --blue: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(12, 26, 12, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+        .nav-links a.active { color: var(--primary); }
+
+        /* Hero Banner */
+        .page-hero {
+            position: relative;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .page-hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .page-hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 40%;
+        }
+
+        .page-hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(12, 26, 12, 0.9) 0%,
+                rgba(12, 26, 12, 0.5) 50%,
+                rgba(12, 26, 12, 0.9) 100%
+            );
+        }
+
+        .page-hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        .page-hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-hero p {
+            color: var(--gray-300);
+            font-size: 1.1rem;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            padding: 1.75rem 6%;
+            background: var(--dark-card);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .stat-item { text-align: center; }
+        .stat-item .value { font-size: 1.75rem; font-weight: 700; color: var(--primary); }
+        .stat-item .label { font-size: 0.8rem; color: var(--gray-400); }
+
+        /* Main */
+        main {
+            padding: 3rem 6%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Filter */
+        .filter-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.25rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--dark-border);
+            border-radius: 30px;
+            color: var(--gray-400);
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: var(--dark);
+            border-color: var(--primary);
+        }
+
+        /* Companies Grid */
+        .companies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .company-card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .company-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .company-card.hidden { display: none; }
+
+        .company-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .company-logo {
+            width: 50px;
+            height: 50px;
+            background: rgba(132, 204, 22, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .company-name { font-size: 1.15rem; font-weight: 600; }
+        .company-type { font-size: 0.85rem; color: var(--gray-400); font-weight: 400; }
+
+        .demand-badge {
+            background: rgba(132, 204, 22, 0.15);
+            color: var(--primary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .demand-badge.urgent {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .demand-badge.contract {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .crop-demand {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .crop-tag {
+            background: rgba(255,255,255,0.05);
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .price-item {
+            background: rgba(255,255,255,0.02);
+            padding: 0.85rem;
+            border-radius: 10px;
+            border: 1px solid var(--dark-border);
+        }
+
+        .price-item .label {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .price-item .value {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 0.2rem;
+        }
+
+        .company-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--dark-border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* How Section */
+        .how-section {
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .how-section h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .how-section > p {
+            color: var(--gray-400);
+            margin-bottom: 2.5rem;
+            font-weight: 400;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .step-card {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .step-num {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--dark);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .step-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .step-card h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-card p {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            font-weight: 400;
+        }
+
+        .cta-section {
+            margin-top: 4rem;
+            padding: 3rem;
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cta-section p {
+            color: var(--gray-400);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .cta-section .btn {
+            display: inline-flex;
+            padding: 1rem 2rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover { color: var(--white); }
+
+        .modal-body { padding: 2rem; }
+
+        .form-group { margin-bottom: 1.25rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--dark-border);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group select option { background: var(--dark); }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .company-info-box {
+            background: rgba(132, 204, 22, 0.08);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .company-info-box h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .company-info-box p {
+            font-size: 0.9rem;
+            color: var(--gray-400);
+            margin-bottom: 0.25rem;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .success-message .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-message h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .success-message p {
+            color: var(--gray-400);
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .stats-bar { gap: 2rem; flex-wrap: wrap; }
+            .company-actions { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .page-hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🌾</div>
+            <span class="logo-text">JANAKI</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="advisor.html">Smart Advisor</a></li>
+            <li><a href="loans.html">Agri Loans</a></li>
+            <li><a href="savings.html">Savings</a></li>
+            <li><a href="marketplace.html" class="active">Marketplace</a></li>
+            <li><a href="cropmap.html">Crop Map</a></li>
+            <li><a href="chat.html">AI Chat</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-hero">
+        <div class="page-hero-bg">
+            <img src="gettyimages-1186670497-612x612.jpg" alt="Farmers at grain market">
+        </div>
+        <div class="page-hero-content">
+            <h1>🏪 FarmMarket</h1>
+            <p>Connect directly with large buyers and companies. Skip the middlemen, get premium prices.</p>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <p class="value">50+</p>
+            <p class="label">Active Buyers</p>
+        </div>
+        <div class="stat-item">
+            <p class="value">₹2.5 Cr</p>
+            <p class="label">Monthly Trade</p>
+        </div>
+        <div class="stat-item">
+            <p class="value">15%</p>
+            <p class="label">Better Prices</p>
+        </div>
+        <div class="stat-item">
+            <p class="value">1000+</p>
+            <p class="label">Farmers Connected</p>
+        </div>
+    </div>
+
+    <main>
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" data-filter="all">All Crops</button>
+            <button class="filter-btn" data-filter="grains">🌾 Grains</button>
+            <button class="filter-btn" data-filter="vegetables">🥬 Vegetables</button>
+            <button class="filter-btn" data-filter="oilseeds">🥜 Oilseeds</button>
+            <button class="filter-btn" data-filter="cotton">🧵 Cotton</button>
+            <button class="filter-btn" data-filter="fruits">🍎 Fruits</button>
+        </div>
+
+        <div class="companies-grid" id="companiesGrid">
+            <div class="company-card" data-category="grains oilseeds">
+                <div class="company-header">
+                    <div>
+                        <div class="company-logo">🏭</div>
+                        <p class="company-name">ITC Agri Business</p>
+                        <p class="company-type">FMCG • Food Processing</p>
+                    </div>
+                    <span class="demand-badge">High Demand</span>
+                </div>
+                <div class="crop-demand">
+                    <span class="crop-tag">🌾 Wheat</span>
+                    <span class="crop-tag">🌾 Rice</span>
+                    <span class="crop-tag">🫘 Soybean</span>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item">
+                        <p class="label">Buying Price</p>
+                        <p class="value">₹2,450/qtl</p>
+                    </div>
+                    <div class="price-item">
+                        <p class="label">Quantity Needed</p>
+                        <p class="value">500 MT</p>
+                    </div>
+                </div>
+                <div class="company-actions">
+                    <button class="btn btn-primary" onclick="openContactModal('ITC Agri Business', 'Wheat, Rice, Soybean', '₹2,450/qtl', '500 MT')">Contact Buyer</button>
+                    <button class="btn btn-outline" onclick="openDetailsModal('ITC Agri Business', 'FMCG • Food Processing', 'ITC Limited is one of India\\'s largest private sector companies with a market cap of $50B+. They source directly from farmers for their food products division including Aashirvaad flour.', ['Wheat', 'Rice', 'Soybean', 'Spices'], 'Pan India', '7-14 days')">View Details</button>
+                </div>
+            </div>
+
+            <div class="company-card" data-category="vegetables">
+                <div class="company-header">
+                    <div>
+                        <div class="company-logo">🛒</div>
+                        <p class="company-name">Reliance Fresh</p>
+                        <p class="company-type">Retail • Fresh Produce</p>
+                    </div>
+                    <span class="demand-badge urgent">Urgent Need</span>
+                </div>
+                <div class="crop-demand">
+                    <span class="crop-tag">🍅 Tomato</span>
+                    <span class="crop-tag">🧅 Onion</span>
+                    <span class="crop-tag">🥔 Potato</span>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item">
+                        <p class="label">Buying Price</p>
+                        <p class="value">₹35/kg</p>
+                    </div>
+                    <div class="price-item">
+                        <p class="label">Quantity Needed</p>
+                        <p class="value">200 MT</p>
+                    </div>
+                </div>
+                <div class="company-actions">
+                    <button class="btn btn-primary" onclick="openContactModal('Reliance Fresh', 'Tomato, Onion, Potato', '₹35/kg', '200 MT')">Contact Buyer</button>
+                    <button class="btn btn-outline" onclick="openDetailsModal('Reliance Fresh', 'Retail • Fresh Produce', 'Reliance Fresh is India\\'s largest grocery retail chain with 700+ stores. They offer quick payment cycles and direct farm pickups.', ['Tomato', 'Onion', 'Potato', 'Leafy Vegetables'], 'Maharashtra, Gujarat, Delhi NCR', '3-7 days')">View Details</button>
+                </div>
+            </div>
+
+            <div class="company-card" data-category="oilseeds">
+                <div class="company-header">
+                    <div>
+                        <div class="company-logo">🌻</div>
+                        <p class="company-name">Adani Wilmar</p>
+                        <p class="company-type">Edible Oil • Processing</p>
+                    </div>
+                    <span class="demand-badge contract">Contract</span>
+                </div>
+                <div class="crop-demand">
+                    <span class="crop-tag">🥜 Groundnut</span>
+                    <span class="crop-tag">🌻 Sunflower</span>
+                    <span class="crop-tag">🌱 Mustard</span>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item">
+                        <p class="label">Buying Price</p>
+                        <p class="value">₹6,200/qtl</p>
+                    </div>
+                    <div class="price-item">
+                        <p class="label">Quantity Needed</p>
+                        <p class="value">1,000 MT</p>
+                    </div>
+                </div>
+                <div class="company-actions">
+                    <button class="btn btn-primary" onclick="openContactModal('Adani Wilmar', 'Groundnut, Sunflower, Mustard', '₹6,200/qtl', '1,000 MT')">Contact Buyer</button>
+                    <button class="btn btn-outline" onclick="openDetailsModal('Adani Wilmar', 'Edible Oil • Processing', 'Adani Wilmar produces Fortune brand oils. They offer contract farming agreements with guaranteed buyback and premium prices.', ['Groundnut', 'Sunflower', 'Mustard', 'Soybean'], 'Gujarat, Rajasthan, MP', '14-21 days')">View Details</button>
+                </div>
+            </div>
+
+            <div class="company-card" data-category="cotton grains">
+                <div class="company-header">
+                    <div>
+                        <div class="company-logo">🌍</div>
+                        <p class="company-name">Cargill India</p>
+                        <p class="company-type">Export • Commodities</p>
+                    </div>
+                    <span class="demand-badge">Premium</span>
+                </div>
+                <div class="crop-demand">
+                    <span class="crop-tag">🧵 Cotton</span>
+                    <span class="crop-tag">🌾 Basmati</span>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item">
+                        <p class="label">Buying Price</p>
+                        <p class="value">₹7,500/qtl</p>
+                    </div>
+                    <div class="price-item">
+                        <p class="label">Quantity Needed</p>
+                        <p class="value">2,000 MT</p>
+                    </div>
+                </div>
+                <div class="company-actions">
+                    <button class="btn btn-primary" onclick="openContactModal('Cargill India', 'Cotton, Basmati Rice', '₹7,500/qtl', '2,000 MT')">Contact Buyer</button>
+                    <button class="btn btn-outline" onclick="openDetailsModal('Cargill India', 'Export • Commodities', 'Global agricultural giant with presence in 70 countries. They export Indian cotton and basmati to premium international markets.', ['Cotton', 'Basmati Rice', 'Wheat'], 'Punjab, Haryana, Gujarat', '21-30 days')">View Details</button>
+                </div>
+            </div>
+
+            <div class="company-card" data-category="grains">
+                <div class="company-header">
+                    <div>
+                        <div class="company-logo">🍞</div>
+                        <p class="company-name">Britannia Industries</p>
+                        <p class="company-type">FMCG • Bakery Products</p>
+                    </div>
+                    <span class="demand-badge">High Demand</span>
+                </div>
+                <div class="crop-demand">
+                    <span class="crop-tag">🌾 Wheat</span>
+                    <span class="crop-tag">🥛 Milk</span>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item">
+                        <p class="label">Buying Price</p>
+                        <p class="value">₹2,600/qtl</p>
+                    </div>
+                    <div class="price-item">
+                        <p class="label">Quantity Needed</p>
+                        <p class="value">800 MT</p>
+                    </div>
+                </div>
+                <div class="company-actions">
+                    <button class="btn btn-primary" onclick="openContactModal('Britannia Industries', 'Wheat', '₹2,600/qtl', '800 MT')">Contact Buyer</button>
+                    <button class="btn btn-outline" onclick="openDetailsModal('Britannia Industries', 'FMCG • Bakery Products', 'India\\'s leading bakery company producing bread, biscuits, and dairy products. They require high-quality wheat for their premium products.', ['Wheat', 'Milk'], 'Pan India', '7-14 days')">View Details</button>
+                </div>
+            </div>
+
+            <div class="company-card" data-category="vegetables fruits">
+                <div class="company-header">
+                    <div>
+                        <div class="company-logo">🥤</div>
+                        <p class="company-name">PepsiCo India</p>
+                        <p class="company-type">Beverages • Snacks</p>
+                    </div>
+                    <span class="demand-badge contract">Contract</span>
+                </div>
+                <div class="crop-demand">
+                    <span class="crop-tag">🥔 Potato</span>
+                    <span class="crop-tag">🌽 Corn</span>
+                    <span class="crop-tag">🍊 Orange</span>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item">
+                        <p class="label">Buying Price</p>
+                        <p class="value">₹1,800/qtl</p>
+                    </div>
+                    <div class="price-item">
+                        <p class="label">Quantity Needed</p>
+                        <p class="value">1,500 MT</p>
+                    </div>
+                </div>
+                <div class="company-actions">
+                    <button class="btn btn-primary" onclick="openContactModal('PepsiCo India', 'Potato, Corn, Orange', '₹1,800/qtl', '1,500 MT')">Contact Buyer</button>
+                    <button class="btn btn-outline" onclick="openDetailsModal('PepsiCo India', 'Beverages • Snacks', 'Global FMCG company producing Lay\\'s, Kurkure, Tropicana. They offer contract farming with seeds, technical support, and guaranteed buyback.', ['Potato (Chips variety)', 'Corn', 'Orange'], 'UP, Punjab, Maharashtra', '14-21 days')">View Details</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="how-section">
+            <h2>How It Works</h2>
+            <p>Simple 4-step process to sell your crops at premium prices.</p>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <span class="step-num">1</span>
+                    <div class="icon">📝</div>
+                    <h4>List Your Crop</h4>
+                    <p>Enter crop type, quantity, and expected price</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">2</span>
+                    <div class="icon">🔍</div>
+                    <h4>Get Matched</h4>
+                    <p>We connect you with interested buyers</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">3</span>
+                    <div class="icon">🤝</div>
+                    <h4>Negotiate</h4>
+                    <p>Discuss price and delivery terms directly</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">4</span>
+                    <div class="icon">💰</div>
+                    <h4>Get Paid</h4>
+                    <p>Secure payment to your bank account</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <h2>Are you a buyer looking for quality produce?</h2>
+            <p>Register as a corporate buyer and connect with thousands of verified farmers.</p>
+            <button class="btn btn-primary" onclick="openBuyerModal()">Register as Buyer</button>
+        </div>
+    </main>
+
+    <!-- Contact Buyer Modal -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Contact Buyer</h3>
+                <button class="modal-close" onclick="closeModal('contactModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="contactModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal-overlay" id="detailsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Company Details</h3>
+                <button class="modal-close" onclick="closeModal('detailsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="detailsModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Buyer Registration Modal -->
+    <div class="modal-overlay" id="buyerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Register as Buyer</h3>
+                <button class="modal-close" onclick="closeModal('buyerModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="buyerModalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                document.querySelectorAll('.company-card').forEach(card => {
+                    if (filter === 'all' || card.dataset.category.includes(filter)) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Contact Modal
+        function openContactModal(company, crops, price, qty) {
+            document.getElementById('contactModalBody').innerHTML = `
+                <div class="company-info-box">
+                    <h4>${company}</h4>
+                    <p><strong>Crops:</strong> ${crops}</p>
+                    <p><strong>Price:</strong> ${price}</p>
+                    <p><strong>Quantity:</strong> ${qty}</p>
+                </div>
+                <form onsubmit="submitContactForm(event, '${company}')">
+                    <div class="form-group">
+                        <label>Your Name *</label>
+                        <input type="text" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number *</label>
+                            <input type="tel" required placeholder="10-digit number" maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label>State *</label>
+                            <select required>
+                                <option value="">Select</option>
+                                <option>Maharashtra</option>
+                                <option>Gujarat</option>
+                                <option>Punjab</option>
+                                <option>Haryana</option>
+                                <option>UP</option>
+                                <option>MP</option>
+                                <option>Rajasthan</option>
+                                <option>Karnataka</option>
+                                <option>Tamil Nadu</option>
+                                <option>AP</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Crop Available *</label>
+                        <input type="text" required placeholder="e.g., Wheat - 50 quintals">
+                    </div>
+                    <div class="form-group">
+                        <label>Your Expected Price (₹/qtl) *</label>
+                        <input type="number" required placeholder="Enter your price">
+                    </div>
+                    <div class="form-group">
+                        <label>Message (Optional)</label>
+                        <textarea rows="3" placeholder="Any additional details..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Send Inquiry</button>
+                </form>
+            `;
+            document.getElementById('contactModal').classList.add('active');
+        }
+
+        function submitContactForm(e, company) {
+            e.preventDefault();
+            document.getElementById('contactModalBody').innerHTML = `
+                <div class="success-message">
+                    <div class="icon">✅</div>
+                    <h3>Inquiry Sent!</h3>
+                    <p>Your inquiry to ${company} has been submitted. A representative will contact you within 24-48 hours.</p>
+                    <p style="font-size: 0.85rem; color: var(--gray-500);">Reference: INQ${Date.now().toString().slice(-8)}</p>
+                    <button class="btn btn-primary" onclick="closeModal('contactModal')">Done</button>
+                </div>
+            `;
+        }
+
+        // Details Modal
+        function openDetailsModal(name, type, desc, crops, regions, payment) {
+            document.getElementById('detailsModalBody').innerHTML = `
+                <div class="company-info-box">
+                    <h4>${name}</h4>
+                    <p style="color: var(--primary); margin-bottom: 1rem;">${type}</p>
+                    <p style="color: var(--gray-300); line-height: 1.7;">${desc}</p>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <p style="font-size: 0.8rem; color: var(--gray-400); margin-bottom: 0.5rem; text-transform: uppercase;">CROPS SOURCED</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        ${crops.map(c => `<span class="crop-tag">${c}</span>`).join('')}
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="price-item">
+                        <p class="label">Operating Regions</p>
+                        <p class="value" style="font-size: 0.9rem;">${regions}</p>
+                    </div>
+                    <div class="price-item">
+                        <p class="label">Payment Cycle</p>
+                        <p class="value" style="font-size: 0.9rem;">${payment}</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;" onclick="closeModal('detailsModal'); openContactModal('${name}', '${crops.join(', ')}', 'As per market', 'Flexible')">Contact This Buyer</button>
+            `;
+            document.getElementById('detailsModal').classList.add('active');
+        }
+
+        // Buyer Registration Modal
+        function openBuyerModal() {
+            document.getElementById('buyerModalBody').innerHTML = `
+                <form onsubmit="submitBuyerForm(event)">
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" required placeholder="Enter company name">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Person *</label>
+                        <input type="text" required placeholder="Full name">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" required placeholder="company@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone *</label>
+                            <input type="tel" required placeholder="10-digit number">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Business Type *</label>
+                        <select required>
+                            <option value="">Select type</option>
+                            <option>Food Processing</option>
+                            <option>Retail Chain</option>
+                            <option>Export</option>
+                            <option>FMCG</option>
+                            <option>Trading</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Crops Interested In *</label>
+                        <input type="text" required placeholder="e.g., Wheat, Rice, Cotton">
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Procurement Volume *</label>
+                        <select required>
+                            <option value="">Select volume</option>
+                            <option>Less than 100 MT</option>
+                            <option>100-500 MT</option>
+                            <option>500-1000 MT</option>
+                            <option>1000-5000 MT</option>
+                            <option>5000+ MT</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Registration</button>
+                </form>
+            `;
+            document.getElementById('buyerModal').classList.add('active');
+        }
+
+        function submitBuyerForm(e) {
+            e.preventDefault();
+            document.getElementById('buyerModalBody').innerHTML = `
+                <div class="success-message">
+                    <div class="icon">🎉</div>
+                    <h3>Registration Submitted!</h3>
+                    <p>Thank you for registering as a buyer. Our team will verify your details and contact you within 2-3 business days.</p>
+                    <p style="font-size: 0.85rem; color: var(--gray-500);">Application ID: BUY${Date.now().toString().slice(-8)}</p>
+                    <button class="btn btn-primary" onclick="closeModal('buyerModal')">Done</button>
+                </div>
+            `;
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
